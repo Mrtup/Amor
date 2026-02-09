@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi princesa hermosa</title>
+    <style>
+        /* FIX SCROLL: Aseguramos que no haya scrollbars en ninguna dirección */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Mata cualquier intento de scroll */
+            background-color: #fff0f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative; /* Necesario para los elementos absolutos */
+        }
+
+        /* --- TARJETA PRINCIPAL --- */
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 90%;
+            position: relative;
+            z-index: 10;
+            margin-bottom: 120px; /* Espacio para los pingüinos abajo */
+        }
+        h1 { color: #b43264; font-size: 1.5rem; margin-bottom: 10px; }
+        p { color: #666; font-style: italic; line-height: 1.6; }
+        #counter {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+        
+        /* --- BOTÓN SECRETO --- */
+        .secret-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-top: 20px;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        .secret-btn:hover { opacity: 1; }
+
+        /* --- GALERÍA SECRETA --- */
+        .gallery-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 100; /* Z-index muy alto para tapar todo */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .gallery-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 800px;
+        }
+        .gallery-img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        .gallery-img:hover { transform: scale(1.1); }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 3rem;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* --- CORAZÓN SUPERIOR (CARD) --- */
+        .heart-top {
+            color: #ff1493;
+            font-size: 4rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            /* Usamos una animación de latido simple que no afecta posición */
+            animation: simpleHeartbeat 1.5s ease-in-out infinite;
+        }
+
+        /* --- ANIMACIÓN PINGÜINOS --- */
+        .penguin-container {
+            position: absolute;
+            bottom: 50px;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .penguin {
+            position: absolute;
+            font-size: 40px;
+            bottom: 0;
+        }
+        .penguin-left {
+            left: -60px;
+            animation: walkRight 5s forwards;
+        }
+        .penguin-right {
+            right: -60px;
+            transform: scaleX(-1);
+            animation: walkLeft 5s forwards;
+        }
+
+        /* --- CORAZÓN LILA CENTRAL --- */
+        .heart-center {
+            position: absolute;
+            left: 50%; /* Comienza centrado horizontalmente */
+            bottom: 45px;
+            /* Estado inicial: centrado exactamente y escala 0 (invisible) */
+            transform: translateX(-50%) scale(0);
+            font-size: 50px;
+            color: #9370DB;
+            z-index: 6;
+            /* Aparece a los 5s, luego empieza a latir a los 6s */
+            animation: appearHeart 1s forwards 5s, centerHeartbeat 1.5s ease-in-out infinite 6s;
+        }
+
+        /* --- KEYFRAMES CORREGIDOS --- */
+        
+        /* Latido simple para el corazón de arriba (solo escala) */
+        @keyframes simpleHeartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* FIX HEART: Latido para el corazón central (MANTIENE translateX(-50%)) */
+        @keyframes centerHeartbeat {
+            0% { transform: translateX(-50%) scale(1); }
+            15% { transform: translateX(-50%) scale(1.25); }
+            30% { transform: translateX(-50%) scale(0.9); }
+            45% { transform: translateX(-50%) scale(1.15); }
+            60%, 100% { transform: translateX(-50%) scale(1); }
+        }
+
+        @keyframes walkRight { to { left: calc(50% - 60px); } }
+        @keyframes walkLeft { to { right: calc(50% - 60px); } }
+        
+        /* Aparición del corazón central */
+        @keyframes appearHeart {
+            to { transform: translateX(-50%) scale(1); }
+        }
+
+        /* --- PÉTALOS --- */
+        .petal {
+            position: absolute;
+            background-color: #ffb7c5;
+            width: 15px;
+            height: 15px;
+            border-radius: 15px 0px;
+            opacity: 0.8;
+            top: -10vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+        /* Hacemos que desaparezcan un poco antes del final para evitar scroll */
+        @keyframes falling {
+            0% { top: -10vh; transform: translateX(0) rotate(0deg); opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: 102vh; transform: translateX(100px) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="heart-top">❤</div>
+        <h1>Para mi princesa hermosa:</h1>
+        <p>"Si pudiera elegir un lugar seguro, sería a tu lado.<br>
+        Cuanto más tiempo estoy contigo más te amo.<br>
+        Eres mi todo y cada dia es hermoso a tu lado"</p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <div style="color: #b43264; font-weight: bold;">Este amor tan grande comenzó hace...</div>
+        <div id="counter">Cargando tiempo...</div>
+
+        <button class="secret-btn" onclick="toggleGallery()">🎁</button>
+    </div>
+
+    <div class="gallery-overlay" id="galleryOverlay">
+        <span class="close-btn" onclick="toggleGallery()">&times;</span>
+        <div class="gallery-container">
+            <img src="image_1.png" class="gallery-img" alt="Foto 1">
+            <img src="image_2.png" class="gallery-img" alt="Foto 2">
+            <img src="image_3.png" class="gallery-img" alt="Foto 3">
+            <img src="image_4.png" class="gallery-img" alt="Foto 4">
+        </div>
+    </div>
+
+    <div class="penguin-container">
+        <div class="penguin penguin-left">🐧</div>
+        <div class="penguin penguin-right">🐧</div>
+        <div class="heart-center">💜</div>
+    </div>
+
+    <script>
+        // === CONTADOR ===
+        const startDate = new Date('2015-12-19T22:00:00');
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - startDate;
+            const seconds = Math.floor((diff / 1000) % 60);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            let years = now.getFullYear() - startDate.getFullYear();
+            let months = now.getMonth() - startDate.getMonth();
+            let days = now.getDate() - startDate.getDate();
+            if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+            if (months < 0) { years--; months += 12; }
+            document.getElementById('counter').innerHTML = `${years} años, ${months} meses, ${days} días<br>${hours}h ${minutes}m ${seconds}s`;
+        }
+        setInterval(updateCounter, 1000); updateCounter();
+
+        // === GALERÍA ===
+        function toggleGallery() {
+            const overlay = document.getElementById('galleryOverlay');
+            overlay.style.display = (overlay.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        // === PÉTALOS ===
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 10 + 10;
+            petal.style.width = size + 'px'; petal.style.height = size + 'px';
+            const duration = Math.random() * 5 + 5;
+            petal.style.animation = `falling ${duration}s linear infinite`;
+            document.body.appendChild(petal);
+            setTimeout(() => { petal.remove(); }, duration * 1000);
+        }
+        setInterval(createPetal, 600);
+    </script>
+</body>
+</html>
